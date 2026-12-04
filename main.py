@@ -1,4 +1,3 @@
-
 from drafter import *
 from dataclasses import dataclass
 import random
@@ -256,8 +255,25 @@ def add_practice(state: State) -> Page:
 def save_practice(state: State, date: str, time_spent: str,
                   worked_on: str, difficulty: str, notes: str) -> Page:
     """Saves the practice form."""
-    minutes = int(time_spent)  # Looked up int() to convert text to a number.
-    difficulty_number = int(difficulty)
+    try:
+        minutes = int(time_spent)
+        difficulty_number = int(difficulty.split("-")[0])
+    except ValueError:
+        return Page(state, [
+            Header("Invalid Information"),
+            Text("Enter your practice minutes and select a difficulty from 1 to 5."),
+            Button("Try Again", add_practice),
+            Button("Home", index)
+        ])
+
+    if minutes < 1 or difficulty_number < 1 or difficulty_number > 5:
+        return Page(state, [
+            Header("Invalid Information"),
+            Text("Minutes must be at least 1 and difficulty must be from 1 to 5."),
+            Button("Try Again", add_practice),
+            Button("Home", index)
+        ])
+
     add_practice_session(state, date, minutes, worked_on,
                          difficulty_number, notes)
     return Page(state, [
@@ -359,7 +375,24 @@ def add_exercise(state: State) -> Page:
 def save_exercise(state: State, name: str, category: str,
                   difficulty: str) -> Page:
     """Saves the exercise form."""
-    difficulty_number = int(difficulty)
+    try:
+        difficulty_number = int(difficulty.split("-")[0])
+    except ValueError:
+        return Page(state, [
+            Header("Invalid Difficulty"),
+            Text("Please select a difficulty from 1 to 5."),
+            Button("Try Again", add_exercise),
+            Button("Home", index)
+        ])
+
+    if name.strip() == "" or category.strip() == "":
+        return Page(state, [
+            Header("Missing Information"),
+            Text("Please enter an exercise name and category."),
+            Button("Try Again", add_exercise),
+            Button("Home", index)
+        ])
+
     add_exercise_to_list(state, name, category, difficulty_number)
     return Page(state, [
         Header("Exercise Saved!"),
@@ -482,4 +515,3 @@ start_server(State(
     categories=[],
     last_message=""
 ))
-
